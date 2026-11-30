@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ALBUM_SORT
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.AOD_ENABLE_GESTURES
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.AOD_SHOW_CONTROLS
+import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ANIMATED_ART_BACKGROUND
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ARTIST_SORT
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ARTWORK_SHAPE
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ART_AS_BACKGROUND
@@ -27,6 +28,7 @@ import com.sosauce.chocola.core.data.datastore.PreferencesKeys.INITIAL_SCREEN
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.KEEP_ALIVE
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.LYRICS_ALIGNMENT
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.LYRICS_FONT_SIZE
+import com.sosauce.chocola.core.data.datastore.PreferencesKeys.LYRICS_FADING_EDGES
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.MATCH_CASE_FILTER
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.MIN_TRACK_DURATION
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.NEW_FOLDER_POLICY
@@ -116,6 +118,10 @@ fun rememberUseArtAsBackground() =
     rememberPreference(key = ART_AS_BACKGROUND, defaultValue = false)
 
 @Composable
+fun rememberAnimatedArtBackground() =
+    rememberPreference(key = ANIMATED_ART_BACKGROUND, defaultValue = false)
+
+@Composable
 fun rememberUseTurntable() =
     rememberPreference(key = USE_TURNTABLE, defaultValue = false)
 
@@ -182,6 +188,10 @@ fun rememberLyricsAlignment() =
 @Composable
 fun rememberLyricsFontSize() =
     rememberPreference(key = LYRICS_FONT_SIZE, defaultValue = 22)
+
+@Composable
+fun rememberLyricsFadingEdges() =
+    rememberPreference(key = LYRICS_FADING_EDGES, defaultValue = false)
 
 @Composable
 fun rememberSortArtistsAscending() =
