@@ -21,12 +21,14 @@ import com.sosauce.chocola.core.data.datastore.PreferencesKeys.ARTIST_SORT
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.AUTO_ADD_SUBFOLDERS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.BLACKLISTED_FOLDERS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.EQUALIZER_ENABLED
+import com.sosauce.chocola.core.data.datastore.PreferencesKeys.EQUALIZER_CUSTOM_PRESETS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.EQUALIZER_GAINS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.GROUP_BY_FOLDERS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.HIDDEN_FOLDERS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.HIDDEN_TRACKS
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.HIDE_SINGLE_ALBUM
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.LAST_MUSIC_STATE
+import com.sosauce.chocola.core.data.datastore.PreferencesKeys.LAST_POSITION
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.MATCH_CASE_FILTER
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.MIN_TRACK_DURATION
 import com.sosauce.chocola.core.data.datastore.PreferencesKeys.NEW_FOLDER_POLICY
@@ -47,6 +49,7 @@ import com.sosauce.chocola.core.designsystem.NowPlayingButton
 import com.sosauce.chocola.core.designsystem.toHiddenNowPlayingButtons
 import com.sosauce.chocola.core.domain.model.AlbumSort
 import com.sosauce.chocola.core.domain.model.ArtistSort
+import com.sosauce.chocola.core.domain.model.EqualizerPreset
 import com.sosauce.chocola.core.domain.model.PlaylistSort
 import com.sosauce.chocola.core.domain.model.SearchSettings
 import com.sosauce.chocola.core.domain.model.TrackSort
@@ -151,6 +154,10 @@ class UserPreferences(
         }
     }.first()
 
+    suspend fun getSavedPosition() = context.dataStore.data.map {
+        it[LAST_POSITION] ?: 0L
+    }.first()
+
     fun getMinTrackDuration() = context.dataStore.data.map {
         it[MIN_TRACK_DURATION] ?: 0
     }
@@ -199,9 +206,10 @@ class UserPreferences(
             it[GROUP_BY_FOLDERS] = enabled
         }
 
-    suspend fun saveSavedMusicState(musicState: MusicState) =
+    suspend fun saveSavedMusicState(musicState: MusicState, position: Long) =
         context.dataStore.edit {
             it[LAST_MUSIC_STATE] = Json.encodeToString(musicState)
+            it[LAST_POSITION] = position
         }
 
 
@@ -263,6 +271,21 @@ class UserPreferences(
             it[EQUALIZER_GAINS] = gains.joinToString(",")
         }
     }
+
+    val getCustomEqPresets = context.dataStore.data.map {
+        decodeCustomEqPresets(it[EQUALIZER_CUSTOM_PRESETS])
+    }
+
+    suspend fun editCustomEqPresets(transform: MutableList<EqualizerPreset>.() -> Unit) {
+        context.dataStore.edit {
+            val presets = decodeCustomEqPresets(it[EQUALIZER_CUSTOM_PRESETS]).copyMutate(transform)
+            it[EQUALIZER_CUSTOM_PRESETS] = Json.encodeToString(presets)
+        }
+    }
+
+    private fun decodeCustomEqPresets(string: String?): List<EqualizerPreset> =
+        string?.let { runCatching { Json.decodeFromString<List<EqualizerPreset>>(it) }.getOrNull() }
+            ?: emptyList()
 
     /**
      * Doesn't override, appends the given tracks to the already saved
